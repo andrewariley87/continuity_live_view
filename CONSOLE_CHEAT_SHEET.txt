@@ -1,0 +1,62 @@
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║   PHOENIX CONSOLE CHEAT SHEET                             ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+
+🚀 OPEN CONSOLE (Choose One):
+
+  make shell      # Easiest - use this!
+  make console    # Same as above
+  make iex        # Same as above
+
+  # Or manually:
+  docker-compose exec web iex -S mix
+
+═══════════════════════════════════════════════════════════
+
+📋 WHAT TO TYPE IN CONSOLE:
+
+  # Test if it's working
+  IO.puts "Hello from Phoenix!"
+
+  # Get help
+  h()
+
+  # List all modules
+  Application.spec(:continuity, :modules)
+
+  # Exit console
+  Ctrl+C (twice) or Ctrl+D
+
+═══════════════════════════════════════════════════════════
+
+🎯 USEFUL CONSOLE COMMANDS:
+
+  # Reload your code
+  recompile()
+
+  # Check database connection
+  Continuity.Repo.__info__(:functions)
+
+  # Run database queries (once you have schemas)
+  Continuity.Repo.all(YourSchema)
+
+  # Clear screen
+  clear()
+
+  # Show autocomplete
+  Tab key (after typing something)
+
+═══════════════════════════════════════════════════════════
+
+🔄 TWO TERMINAL SETUP:
+
+  Terminal 1:  docker-compose up
+  Terminal 2:  make shell
+
+  Now you have Phoenix running AND a console!
+
+═══════════════════════════════════════════════════════════
+
+📚 Full guide: See CONSOLE_GUIDE.md
