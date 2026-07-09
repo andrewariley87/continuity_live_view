@@ -11,7 +11,22 @@ defmodule Continuity.MixProject do
       aliases: aliases(),
       deps: deps(),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
-      listeners: [Phoenix.CodeReloader]
+      listeners: [Phoenix.CodeReloader],
+      # Documentation configuration
+      docs: docs(),
+      # Warn on missing @doc and @moduledoc
+      warn_missing_docs: true
+    ]
+  end
+
+  # ExDoc configuration
+  defp docs do
+    [
+      main: "readme",
+      extras: ["README.md", "docs/DOCUMENTATION_STANDARDS.md"],
+      source_url: "https://github.com/andrewariley87/continuity_live_view",
+      source_ref: "main",
+      formatters: ["html"]
     ]
   end
 
@@ -65,7 +80,9 @@ defmodule Continuity.MixProject do
       {:gettext, "~> 1.0"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
-      {:bandit, "~> 1.5"}
+      {:bandit, "~> 1.5"},
+      # Documentation
+      {:ex_doc, "~> 0.34", only: [:dev, :test], runtime: false}
     ]
   end
 
@@ -88,7 +105,13 @@ defmodule Continuity.MixProject do
         "esbuild continuity --minify",
         "phx.digest"
       ],
-      precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]
+      precommit: [
+        "compile --warnings-as-errors",
+        "deps.unlock --unused",
+        "format",
+        "test",
+        "docs"
+      ]
     ]
   end
 end

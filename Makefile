@@ -1,17 +1,19 @@
-.PHONY: help up down restart logs shell console iex test db-migrate db-reset db-create
+.PHONY: help up down restart logs shell console iex test db-migrate db-reset db-create dev-host health-check
 
 help:
 	@echo "Continuity - Available Commands:"
 	@echo ""
-	@echo "  make up          - Start all services"
-	@echo "  make down        - Stop all services"
-	@echo "  make restart     - Restart all services"
-	@echo "  make logs        - View logs"
-	@echo "  make shell       - Open IEx console (alias: console, iex)"
-	@echo "  make test        - Run tests"
-	@echo "  make db-create   - Create database"
-	@echo "  make db-migrate  - Run migrations"
-	@echo "  make db-reset    - Reset database"
+	@echo "  make up            - Start all services"
+	@echo "  make down          - Stop all services"
+	@echo "  make restart       - Restart all services"
+	@echo "  make logs          - View logs"
+	@echo "  make shell         - Open IEx console (alias: console, iex)"
+	@echo "  make dev-host      - Run Phoenix locally (POSTGRES_HOST=localhost, PORT=4001)"
+	@echo "  make health-check  - Run local format/compile/test/docs checks"
+	@echo "  make test          - Run tests"
+	@echo "  make db-create     - Create database"
+	@echo "  make db-migrate    - Run migrations"
+	@echo "  make db-reset      - Reset database"
 	@echo ""
 
 up:
@@ -44,3 +46,13 @@ db-migrate:
 
 db-reset:
 	docker-compose exec web mix ecto.reset
+
+dev-host:
+	POSTGRES_HOST=localhost PORT=4001 mix phx.server
+
+health-check:
+	mix format --check-formatted
+	mix compile --warnings-as-errors
+	POSTGRES_HOST=localhost MIX_ENV=test mix ecto.migrate
+	POSTGRES_HOST=localhost MIX_ENV=test mix test
+	mix docs
