@@ -1,0 +1,63 @@
+#!/bin/bash
+# Pre-commit hook for Continuity
+# Prevents committing code without documentation
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+echo -e "${YELLOW}Running Continuity pre-commit checks...${NC}"
+
+# Exit on first error
+set -e
+
+# Check 1: Code compilation with warnings-as-errors
+echo -e "${YELLOW}→ Checking code compilation...${NC}"
+if ! mix compile --warnings-as-errors; then
+    echo -e "${RED}✗ Compilation failed or has warnings${NC}"
+    exit 1
+fi
+echo -e "${GREEN}✓ Compilation successful${NC}"
+
+# Check 2: Format check
+echo -e "${YELLOW}→ Checking code formatting...${NC}"
+if ! mix format --check-formatted; then
+    echo -e "${RED}✗ Code is not formatted. Run: mix format${NC}"
+    exit 1
+fi
+echo -e "${GREEN}✓ Code is formatted correctly${NC}"
+
+# Check 3: Tests
+echo -e "${YELLOW}→ Running tests...${NC}"
+if ! mix test; then
+    echo -e "${RED}✗ Tests failed${NC}"
+    exit 1
+fi
+echo -e "${GREEN}✓ All tests pass${NC}"
+
+# Check 4: Documentation (STRICT)
+echo -e "${YELLOW}→ Generating and validating documentation...${NC}"
+if ! mix docs; then
+    echo -e "${RED}✗ Documentation generation failed${NC}"
+    echo -e "${RED}  This usually means missing @doc or @moduledoc${NC}"
+    echo -e "${YELLOW}  See DOCUMENTATION_STANDARDS.md for requirements${NC}"
+    exit 1
+fi
+echo -e "${GREEN}✓ Documentation generated successfully${NC}"
+
+# Check 5: Verify no documentation warnings
+echo -e "${YELLOW}→ Checking for documentation warnings...${NC}"
+if grep -q "warning.*@doc\|warning.*@moduledoc" <<< "$(mix compile 2>&1)"; then
+    echo -e "${RED}✗ Missing @doc or @moduledoc in public functions/modules${NC}"
+    echo -e "${YELLOW}  See DOCUMENTATION_STANDARDS.md for requirements${NC}"
+    exit 1
+fi
+echo -e "${GREEN}✓ No documentation warnings${NC}"
+
+echo ""
+echo -e "${GREEN}✓ All pre-commit checks passed!${NC}"
+echo -e "${YELLOW}Documentation requirements met. Ready to commit.${NC}"
+
+exit 0
